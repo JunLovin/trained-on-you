@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { english, type Row, service } from './build.ts';
+import { type Row, readable, service } from './build.ts';
 
 const row = (verdict: Row['verdict'], date: string | null, before: Row['verdict'] | null = null) =>
   ({
@@ -36,7 +36,29 @@ test('a service with only silent documents is silent and has no start', () => {
   assert.equal(found.since, null);
 });
 
-test('tells English documents from ones it cannot read', () => {
-  assert.equal(english('We don’t sell your data — ever. “Quoted” text is fine.'), true);
-  assert.equal(english('我们不会使用您的数据来训练模型。AI'), false);
+const clause =
+  'We may use the information that you give us to provide and improve our services, and we do not sell it to anyone for any purpose. ';
+
+test('reads a document in English, long or short', () => {
+  assert.equal(readable(clause.repeat(3)), true);
+  assert.equal(readable(`Cookie | Purpose | Expiry | _ga | ${clause.repeat(3)}`), true);
+});
+
+test('does not read a title alone, another language or a login form', () => {
+  assert.equal(readable('Microsoft Privacy Statement\n==========================='), false);
+  assert.equal(
+    readable(
+      'Nous utilisons vos informations pour fournir nos produits. Vous pouvez gérer vos données dans les paramètres. '.repeat(
+        6,
+      ),
+    ),
+    false,
+  );
+  assert.equal(readable('我们不会使用您的数据来训练模型。'.repeat(40)), false);
+  assert.equal(
+    readable(
+      `Log in or sign up Welcome ${'Albania (+355) Algeria (+213) Andorra (+376) '.repeat(20)}`,
+    ),
+    false,
+  );
 });
