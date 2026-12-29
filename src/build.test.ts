@@ -10,7 +10,9 @@ const row = (verdict: Row['verdict'], date: string | null, before: Row['verdict'
     evidence: [],
     tracked: '2020-01-01T00:00:00Z',
     seen: '2026-12-01T00:00:00Z',
-    since: date ? { date, sha: date, before } : null,
+    since: date
+      ? { date, sha: date, before: before && { verdict: before, date: '2020-01-01T00:00:00Z' } }
+      : null,
   }) satisfies Row;
 
 test('a service uses the data if any of its documents says so', () => {
@@ -24,7 +26,7 @@ test('a service uses the data if any of its documents says so', () => {
   assert.deepEqual(found.since, {
     date: '2024-09-01T00:00:00Z',
     sha: '2024-09-01T00:00:00Z',
-    before: 'denies',
+    before: { verdict: 'denies', date: '2020-01-01T00:00:00Z' },
   });
 });
 

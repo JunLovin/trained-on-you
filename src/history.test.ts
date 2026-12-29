@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { firstHolding } from './history.ts';
+import { firstHolding, firstSaying } from './history.ts';
 
 const from = (start: number, asked: number[] = []) => ({
   asked,
@@ -23,4 +23,16 @@ test('a document that said it from the first recorded version starts there', asy
   assert.equal(await firstHolding(1000, probe.holds), 0);
   assert.deepEqual(probe.asked, [0]);
   assert.equal(await firstHolding(1, from(5).holds), 0);
+});
+
+test('a document that flips between two captures is dated from the first one that says it', async () => {
+  const says = [false, false, true, false, false, false, true, false, true, true];
+  const holds = async (index: number) => says[index] === true;
+  assert.equal(await firstHolding(says.length, holds), 6);
+  const first = await firstSaying(
+    says.length,
+    holds,
+    async (found) => (index) => says[index] === says[found],
+  );
+  assert.equal(first, 2);
 });
