@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { answer } from './answer.ts';
 import { build } from './build.ts';
 import { collections, type Document, folder, readDocuments, textAt } from './corpus.ts';
+import { site } from './site.ts';
 
 function collect(): void {
   mkdirSync('data/collections', { recursive: true });
@@ -58,6 +59,7 @@ const commands: Record<string, () => void | Promise<void>> = {
   corpus,
   answer: answerOne,
   verdicts: build,
+  site,
 };
 const command = commands[process.argv[2] ?? ''];
 if (!command) {
