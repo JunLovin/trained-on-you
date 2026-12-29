@@ -1,5 +1,8 @@
 import { execFileSync } from 'node:child_process';
 
+export const collections = ['contrib', 'genai-contrib'];
+export const folder = (collection: string) => `data/collections/${collection}`;
+
 export type Version = { sha: string; date: string; technical: boolean };
 
 export type Document = {

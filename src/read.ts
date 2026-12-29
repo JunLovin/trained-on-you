@@ -9,6 +9,8 @@ const model = 'qwen3.5:9b';
 const host = process.env.OLLAMA_HOST ?? 'http://localhost:11434';
 const file = 'data/readings.jsonl';
 const briefest = 20;
+const longest = 500;
+const patience = 180_000;
 
 export const instructions = `You read one excerpt from a service's terms of service or privacy policy, answer four questions about it, and copy a quote.
 
@@ -72,8 +74,16 @@ const format = {
   required: ['about', 'by', 'on', 'stated', 'quote'],
 };
 
+function parsed(reply: string): Record<string, unknown> {
+  try {
+    return JSON.parse(reply) as Record<string, unknown>;
+  } catch {
+    return {};
+  }
+}
+
 export function settle(text: string, reply: string): Reading {
-  const { about, by, on, stated, quote } = JSON.parse(reply) as Record<string, unknown>;
+  const { about, by, on, stated, quote } = parsed(reply);
   if (about !== 'ai training' || by !== 'the service' || on !== "users' data") {
     return { stance: 'none', quote: '' };
   }
@@ -99,12 +109,13 @@ function remembered(): Map<string, string> {
 async function ask(excerpt: string): Promise<string> {
   const response = await fetch(`${host}/api/chat`, {
     method: 'POST',
+    signal: AbortSignal.timeout(patience),
     body: JSON.stringify({
       model,
       stream: false,
       think: false,
       format,
-      options: { temperature: 0, seed: 1, num_ctx: 4096 },
+      options: { temperature: 0, seed: 1, num_ctx: 4096, num_predict: longest },
       messages: [
         { role: 'system', content: instructions },
         { role: 'user', content: excerpt },
