@@ -1,8 +1,8 @@
 # trained-on-you
 
-Which services let themselves train AI on your data, with the exact clause and the day it changed.
+Which services let themselves train AI on your data, with the exact clause and when it changed.
 
-Work in progress. It reads the terms and privacy policies of 446 services and says, for each, whether it lets the service train AI on your data, doesn't, or is silent, with the clause it relied on and the date the document started saying so. The site that shows all of it comes next.
+Work in progress. It reads the terms and privacy policies of 446 services and says, for each, whether it lets the service train AI on your data, doesn't, or is silent, with the clause it relied on and the two recorded versions between which the document started saying so. The site that shows all of it comes next.
 
 ```
 $ pnpm answer "Hetzner/Privacy Policy"
@@ -36,17 +36,22 @@ On the documents as recorded on 28 December 2026:
 | Say they do not                    | 32  |
 | Say nothing either way             | 332 |
 
-For 52 of the 82, the archive holds an earlier version without the clause, so the change has a date. 16 of those are from 2026, 11 from 2025, 10 from 2024 and 9 from 2023. The other 30 already said it in the first version on record.
+For 46 of the 82, the archive holds an earlier version that does not say it, so the change can be placed between two dates. 16 of those were first recorded in 2026, 10 in 2025, 9 in 2024 and 6 in 2023. Of the other 36, 30 already said it in the first version on record, and for 6 the clause first shows up in a version where the archive only changed how it captures the page.
 
-Some of the dates, each the day the new version was recorded:
+Some of them:
 
-- LinkedIn, privacy policy, 19 September 2024
-- Reddit, terms of service, 16 August 2024
-- PayPal, privacy policy, 22 January 2026
-- GitHub, privacy policy, 28 April 2026
-- Discord, privacy policy, 24 November 2026
+| Service  | Document         | Last version without it                 | First version with it |
+| -------- | ---------------- | --------------------------------------- | --------------------- |
+| LinkedIn | Privacy policy   | 1 August 2024                           | 19 September 2024     |
+| Reddit   | Terms of service | 15 February 2024                        | 16 August 2024        |
+| PayPal   | Privacy policy   | 2 December 2025                         | 22 January 2026       |
+| GitHub   | Privacy policy   | 23 September 2025                       | 28 April 2026         |
+| Discord  | Privacy policy   | 8 April 2026                            | 24 November 2026      |
+| Zoom     | Terms of service | 3 December 2026, which said it does not | 8 December 2026       |
 
-Read these as "the document says", not "the company does", and see the limits below before quoting a number.
+The dates are the days the archive recorded each version, and the change happened somewhere between the two. Across the 71 services with a dated change, the two versions are a median of 78 days apart and more than a year apart for 7. Of the 16 first recorded in 2026, 7 have both dates in 2026.
+
+Read all of this as "the document says", not "the company does". The numbers come from the system as it is, mistakes included: [14 of the 82 and 7 of the 32 are doubtful or wrong](#checking-every-verdict).
 
 ## How it answers
 
@@ -59,7 +64,13 @@ Nothing the model writes reaches the reader except a label and text that was che
 
 ### Since when
 
-For a document that says something, the question is which recorded version said it first. Reading every version would mean thousands of model calls, so the versions are searched by halves instead: at most eleven are looked at for a document with a thousand. A version counts as already saying it if it contains one of today's clauses word for word, and only otherwise is it read by the model. The search assumes the document changed its position once; one that went back and forth gets only one of its changes found.
+For a document that says something, the question is which recorded version said it first. Reading every version would mean thousands of model calls, so the versions are searched by halves: at most eleven are looked at for a document with a thousand. A version counts as already saying it if it contains one of today's clauses word for word, and only otherwise is it read by the model.
+
+Searching by halves assumes the document changed its position once. Three kinds of history break that:
+
+- **Pages captured in two alternating forms**, a long one and a short one. After the search, every earlier version is checked for the clauses of the version it found, and if one has them the search starts over from there. That moved the date of 3 documents.
+- **Versions where the archive only changed how it captures the page.** When the clause first shows up in one of those, nothing is known about when the document changed, and no date is given. Instagram's privacy policy looked as if it had started on 3 April 2025; the version before that one is from July 2023. 8 of the 161 documents that say something are like this.
+- **Documents that really went back and forth.** One of their changes is found, not necessarily the last.
 
 ## How well it works
 
@@ -104,19 +115,25 @@ All of this was on the tuning set.
 - **A 9B model with the four questions** (qwen3.5:9b). 28 right of 35 flagged. What it still got wrong was AI being applied to your data, such as estimating your age from a selfie, read as AI being trained on it.
 - **Splitting the first question in three** (about training AI, about using AI, neither) fixed that: 26 right of 28. That is the version measured above.
 
-### Reading the results by hand
+### Checking every verdict
 
-After the full run, the clauses behind 54 verdicts were read by hand: the 22 "uses" at the two ends of the timeline (the 16 that started in 2026 and the 6 earliest) and all 32 "denies".
+After the full run, a second, larger language model read the clauses behind all 114 verdicts that are not "silent". No person did.
 
-- 18 of the 22 say it plainly. The Financial Times clause is about using AI, not training it, and three others only say something like "improve our products, algorithms and services".
-- 31 of the 32 denials are plain. The Wix clause is about automated decisions.
+|             | Plain | Doubtful | Wrong |
+| ----------- | ----- | -------- | ----- |
+| 82 "uses"   | 68    | 9        | 5     |
+| 32 "denies" | 25    | 6        | 1     |
 
-That is lower than the held-out set suggests, and the reason is in the sample: the held-out documents that say something mostly say it clearly.
+- **Wrong "uses":** Financial Times and Allstate say they use AI, not that they train it. Daily Mail and Sendinblue describe what another company does. Verizon trains employees.
+- **Doubtful "uses":** Infolinks, LINE, Lydia, Lyft, Match, Tinder, Snapchat, Spark and Incredible improve "algorithms", "models" or "AI features" with your data without saying they train anything.
+- **Doubtful "denies":** Equifax, Scribe, Speechify, Substack, Thryv YellowPages and thomsonreuters.com deny it for one kind of data or for other companies' models only.
+- **Wrong "denies":** the Wix clause is about automated decisions.
+
+That is 83% and 78% plain, where the held-out set had all 16 of its answers right. The held-out documents that say something mostly say it clearly; the whole archive has more that hedge. "Silent" was not checked here: a service whose clause the reader missed is still counted as silent.
 
 ### Limits
 
 - "Uses" covers everything from on by default to only with your consent. Zoom is listed because its terms allow it for two products when a customer agrees.
-
 - The judging was done by a language model, not by people, in batches that were not equally strict. Two held-out passages about what third-party providers do were removed before running the system, to match how the tuning set was judged.
 - Each set has fewer than 20 documents that say anything. "16 of 16" is a small sample, not a promise.
 - 23 of the 52 held-out clauses come from one document.
