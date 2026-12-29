@@ -1,17 +1,20 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { answer } from './answer.ts';
-import { type Document, readDocuments, textAt } from './corpus.ts';
-
-const collections = ['contrib', 'genai-contrib'];
-const dir = (name: string) => `data/collections/${name}`;
+import { build } from './build.ts';
+import { collections, type Document, folder, readDocuments, textAt } from './corpus.ts';
 
 function collect(): void {
   mkdirSync('data/collections', { recursive: true });
   for (const name of collections) {
-    const args = existsSync(dir(name))
-      ? ['-C', dir(name), 'pull', '--ff-only', '--quiet']
-      : ['clone', '--quiet', `https://github.com/OpenTermsArchive/${name}-versions.git`, dir(name)];
+    const args = existsSync(folder(name))
+      ? ['-C', folder(name), 'pull', '--ff-only', '--quiet']
+      : [
+          'clone',
+          '--quiet',
+          `https://github.com/OpenTermsArchive/${name}-versions.git`,
+          folder(name),
+        ];
     execFileSync('git', args, { stdio: 'inherit' });
     console.log(`${name}: up to date`);
   }
@@ -19,7 +22,7 @@ function collect(): void {
 
 function corpus(): void {
   const documents = collections.flatMap((collection) =>
-    readDocuments(dir(collection)).map((document) => ({ collection, ...document })),
+    readDocuments(folder(collection)).map((document) => ({ collection, ...document })),
   );
   writeFileSync('data/corpus.json', JSON.stringify(documents));
   const changes = documents.flatMap((d) => d.versions.slice(1).filter((v) => !v.technical));
@@ -42,7 +45,7 @@ async function answerOne(): Promise<void> {
     process.exit(1);
   }
   const { verdict, evidence } = await answer(
-    textAt(dir(document.collection), 'HEAD', document.path),
+    textAt(folder(document.collection), 'HEAD', document.path),
   );
   console.log(verdict);
   for (const { stance, heading, quote } of evidence) {
@@ -54,6 +57,7 @@ const commands: Record<string, () => void | Promise<void>> = {
   collect,
   corpus,
   answer: answerOne,
+  verdicts: build,
 };
 const command = commands[process.argv[2] ?? ''];
 if (!command) {
