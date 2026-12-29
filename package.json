@@ -15,6 +15,7 @@
     "collect": "node src/cli.ts collect",
     "corpus": "node src/cli.ts corpus",
     "answer": "node src/cli.ts answer",
+    "verdicts": "node src/cli.ts verdicts",
     "pool": "node scripts/pool.ts",
     "evaluate": "node scripts/evaluate.ts",
     "evaluate:answers": "node scripts/evaluate-answers.ts"
