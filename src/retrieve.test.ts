@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { dense, fuse, lexical, ranking } from './retrieve.ts';
+import { dense, fuse, lexical, onTopic, ranking } from './retrieve.ts';
 
 const texts = [
   'We collect your email address when you sign up.',
@@ -32,4 +32,11 @@ test('fusion prefers what both rankings agree on', () => {
     ]).slice(0, 2),
     [2, 7],
   );
+});
+
+test('a passage is on topic only when it names both AI and training or improving', () => {
+  assert.equal(onTopic('We train our models on your posts.'), true);
+  assert.equal(onTopic('Data is used for the development of machine-learning systems.'), true);
+  assert.equal(onTopic('We use your data to improve our services.'), false);
+  assert.equal(onTopic('Our AI assistant answers your questions.'), false);
 });

@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { readDocuments } from './corpus.ts';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { answer } from './answer.ts';
+import { type Document, readDocuments, textAt } from './corpus.ts';
 
 const collections = ['contrib', 'genai-contrib'];
 const dir = (name: string) => `data/collections/${name}`;
@@ -30,10 +31,33 @@ function corpus(): void {
   console.log(`from       ${dates[0]?.slice(0, 10)} to ${dates.at(-1)?.slice(0, 10)}`);
 }
 
-const commands: Record<string, () => void> = { collect, corpus };
+async function answerOne(): Promise<void> {
+  const name = process.argv[3] ?? '';
+  const documents = JSON.parse(readFileSync('data/corpus.json', 'utf8')) as (Document & {
+    collection: string;
+  })[];
+  const document = documents.find((candidate) => candidate.path === `${name}.md`);
+  if (!document) {
+    console.error(`no document "${name}"; try "Reddit/Terms of Service"`);
+    process.exit(1);
+  }
+  const { verdict, evidence } = await answer(
+    textAt(dir(document.collection), 'HEAD', document.path),
+  );
+  console.log(verdict);
+  for (const { stance, heading, quote } of evidence) {
+    console.log(`\n[${stance}] ${heading}\n${quote}`);
+  }
+}
+
+const commands: Record<string, () => void | Promise<void>> = {
+  collect,
+  corpus,
+  answer: answerOne,
+};
 const command = commands[process.argv[2] ?? ''];
 if (!command) {
   console.error(`usage: node src/cli.ts <${Object.keys(commands).join('|')}>`);
   process.exit(1);
 }
-command();
+await command();
