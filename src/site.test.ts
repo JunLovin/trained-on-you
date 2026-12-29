@@ -23,6 +23,7 @@ function service(name: string, date: string, quote = 'we train models on your da
         since,
       },
     ],
+    unread: [],
   };
 }
 
@@ -84,4 +85,27 @@ test('draws the card for shared links from the same clause and count as the page
   assert.ok(html.includes('<mark>we train models on your data</mark>'));
   assert.ok(html.includes('not in the version recorded on 1 January 2024'));
   assert.ok(html.includes('for 2 services'));
+});
+
+test('names the documents that could not be read and links to what the archive holds', () => {
+  const html = page(
+    publish(
+      [{ ...service('Quiet', ''), unread: [{ collection: 'contrib', type: 'Terms of Service' }] }],
+      [
+        {
+          collection: 'contrib',
+          service: 'Quiet',
+          type: 'Terms of Service',
+          path: 'Quiet/Terms of Service.md',
+          versions: [{ sha: 'stub', date: '2026-12-01T00:00:00Z', technical: false }],
+        },
+      ],
+      {},
+    ),
+  );
+  assert.ok(
+    html.includes(
+      'Not read: <a href="https://github.com/OpenTermsArchive/contrib-versions/blob/stub/Quiet/Terms%20of%20Service.md">Terms of Service</a>.',
+    ),
+  );
 });

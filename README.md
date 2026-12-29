@@ -6,7 +6,7 @@ Which services let themselves train AI on your data, with the exact clause and w
 
 [![The page opens on a paragraph of LinkedIn's privacy policy with one sentence marked, above the title and the four counts](docs/screenshot.png)](https://junlovin.github.io/trained-on-you/)
 
-It reads the terms and privacy policies of 446 services and says, for each, whether it lets the service train AI on your data, doesn't, or is silent, with the clause it relied on and the two recorded versions between which the document started saying so.
+It reads the terms and privacy policies of 431 services and says, for each, whether it lets the service train AI on your data, doesn't, or is silent, with the clause it relied on and the two recorded versions between which the document started saying so.
 
 ```
 $ pnpm answer "Hetzner/Privacy Policy"
@@ -39,12 +39,12 @@ pnpm site
 
 On the documents as recorded on 28 December 2026:
 
-| Services                  | 446 |
+| Services                  | 431 |
 | ------------------------- | --- |
 | May train AI on your data | 69  |
 | Say they do not           | 25  |
-| Somewhere in between      | 19  |
-| Say nothing about it      | 333 |
+| Somewhere in between      | 26  |
+| Say nothing about it      | 311 |
 
 For 35 of the 69, the archive holds an earlier version that does not say it, so the change can be placed between two dates. 13 of those were first recorded in 2026, 9 in 2025, 7 in 2024 and 3 in 2023. Of the other 34, 27 already said it in the first version on record, and for 5 the clause first shows up in a version where the archive only changed how it captures the page.
 
@@ -61,12 +61,12 @@ Some of them:
 
 The dates are the days the archive recorded each version, and the change happened somewhere between the two. Across the 65 services with a dated change, the two versions are a median of 78 days apart and more than a year apart for 6. Of the 13 first recorded in 2026, 6 have both dates in 2026.
 
-Read all of this as "the document says", not "the company does". These are not the reader's numbers either: on its own it gave 82, 32 and 332, and [27 of its answers were corrected](#correcting-the-reader).
+Read all of this as "the document says", not "the company does". These are not the reader's numbers either: on its own it gave 82, 32 and 317, and [34 of its answers were corrected](#correcting-the-reader).
 
 ## How it answers
 
 1. **Split.** The document is cut into passages that are exact quotes of it, each kept with the heading it sits under.
-2. **Filter.** Only passages that name both AI (AI, machine learning, models, algorithms) and an action on it (train, fine-tune, develop, improve) go on. Across the 1,065 documents that leaves 1,062 passages out of 111,181.
+2. **Filter.** Only passages that name both AI (AI, machine learning, models, algorithms) and an action on it (train, fine-tune, develop, improve) go on. Across the 1,004 documents that can be read, that leaves 1,062 passages out of 106,296.
 3. **Read.** A local model reads each of those passages on its own and answers four narrow questions: is this about training AI, or only about using it; whose models; trained on whose data; and does the passage say it happens or that it does not. It also copies a quote.
 4. **Decide.** Code, not the model, turns the answers into a stance. Only training by the service itself on its users' data counts. The quote is kept only if it is an exact substring of the passage; otherwise the whole passage is shown. A document is "uses" if any passage says so, "denies" if passages only deny it, and "silent" otherwise.
 
@@ -127,24 +127,24 @@ All of this was on the tuning set.
 
 ### Correcting the reader
 
-After the full run, a second, larger language model read the clauses behind all 114 answers that are not "silent", and the documents where the judged sets already disagreed with the reader. No person did. What it changed is in `eval/review.json`, and the page shows those 27 services with the corrected answer and a note saying why.
+After the full run, a second, larger language model read the clauses behind all 114 answers that are not "silent", the documents where the judged sets already disagreed with the reader, and the ones that share a privacy policy it had corrected. No person did. What it changed is in `eval/review.json`, and the page shows those 34 services with the corrected answer and a note saying why.
 
 | The reader said | Kept        | In between | Wrong |
 | --------------- | ----------- | ---------- | ----- |
 | 82 "uses"       | 68          | 9          | 5     |
 | 32 "denies"     | 24          | 7          | 1     |
-| 332 "silent"    | not checked | 3          | 1     |
+| 317 "silent"    | not checked | 10         | 1     |
 
 - **Wrong "uses":** Financial Times and Allstate say they use AI, not that they train it. Daily Mail and Sendinblue describe what another company does. Cursor says it will not train on your content unless you agree.
 - **In between, from "uses":** Infolinks, LINE, Lydia, Lyft, Match, Tinder, Snapchat, Spark and Incredible improve "algorithms", "models" or "AI features" with your data without saying they train anything.
 - **In between, from "denies":** Equifax, Scribe, Speechify, Substack, Thryv YellowPages and thomsonreuters.com deny it for one kind of data or for other companies' models only. ArtStation denies it for generative AI and says it for its moderation and search tools.
 - **Wrong "denies":** the Wix clause is about automated decisions.
-- **Missed:** Amazon Device says it and the reader came back with nothing. Miro, Wordtune and YouTube say something in between.
+- **Missed:** Amazon Device says it and the reader came back with nothing. Miro, Wordtune and YouTube say something in between. YouTube's privacy policy is Google's, and the sentence in it (public information may be collected to help train Google's AI models) is also in the policies recorded for AdSense, Blogger, Gmail, Google Ads, Google Analytics, Google Voice and Reserve with Google, so those seven are in between as well.
 - **Right for the wrong reason:** the clause the reader picked for Verizon is about training employees. The sentence about training models on customer data sits in a passage it read as a denial.
 
 That is 83% of "uses" and 75% of "denies" kept, where the held-out set had all 16 of its answers right. The held-out documents that say something mostly say it clearly; the whole archive has more that hedge.
 
-"Silent" was checked only where a judged set covers it. Of the 37 judged documents that say something, the reader came back with nothing for 5, so the 333 on the page hold more like those.
+"Silent" was checked only where a judged set covers it. Of the 37 judged documents that say something, the reader came back with nothing for 5, so the 311 on the page hold more like those.
 
 ### Limits
 
@@ -154,7 +154,7 @@ That is 83% of "uses" and 75% of "denies" kept, where the held-out set had all 1
 - 23 of the 52 held-out clauses come from one document.
 - Only passages that a ranking or a keyword search surfaced were judged. A clause that all of them missed is not counted anywhere.
 - What a service's providers do with your data is not counted, only what the service says about itself.
-- English only. Five documents in Chinese are not handled.
+- English only, and only what the archive holds. 61 of its 1,065 documents are not read because the current copy has no English prose: 28 have fewer than 50 words (a title with nothing under it, a notice that the page moved), and in 33 fewer than one word in twenty is a common English one (documents recorded in French or Chinese, a login form, a table of cookies). Microsoft's privacy statement and Facebook's privacy policy and terms are among them. The page names them under each service, and the 17 services left with nothing to read are not listed. A copy that mixes a menu or a banner with the document still counts as read.
 - A verdict is what the document says, not what the company does.
 
 To rebuild a judged set from scratch, `pnpm pool` (or `pnpm pool test`) writes the candidates to `eval/<set>/pool.jsonl`. It needs the `bge-m3` model in Ollama, as does `pnpm evaluate`.
