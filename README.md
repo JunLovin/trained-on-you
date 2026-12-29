@@ -2,7 +2,7 @@
 
 Which services let themselves train AI on your data, with the exact clause and the day it changed.
 
-Work in progress. So far it reads one document and says whether that document lets the service train AI on your data, doesn't, or is silent, with the clause it relied on. The site with every service and the history of changes comes next.
+Work in progress. It reads the terms and privacy policies of 446 services and says, for each, whether it lets the service train AI on your data, doesn't, or is silent, with the clause it relied on and the date the document started saying so. The site that shows all of it comes next.
 
 ```
 $ pnpm answer "Hetzner/Privacy Policy"
@@ -21,9 +21,32 @@ pnpm install
 pnpm collect
 pnpm corpus
 pnpm answer "Reddit/Terms of Service"
+pnpm verdicts
 ```
 
-`collect` downloads the document histories (about 140 MB). `corpus` writes `data/corpus.json`: every document with the date of each recorded version. `answer` reads the current version of one document.
+`collect` downloads the document histories (about 140 MB). `corpus` writes `data/corpus.json`: every document with the date of each recorded version. `answer` reads the current version of one document. `verdicts` reads all of them and writes `data/verdicts.json`; the first run takes about an hour and a half on a laptop, and later runs only read what changed.
+
+## What it finds
+
+On the documents as recorded on 28 December 2026:
+
+| Services                           | 446 |
+| ---------------------------------- | --- |
+| Say they may train AI on your data | 82  |
+| Say they do not                    | 32  |
+| Say nothing either way             | 332 |
+
+For 52 of the 82, the archive holds an earlier version without the clause, so the change has a date. 16 of those are from 2026, 11 from 2025, 10 from 2024 and 9 from 2023. The other 30 already said it in the first version on record.
+
+Some of the dates, each the day the new version was recorded:
+
+- LinkedIn, privacy policy, 19 September 2024
+- Reddit, terms of service, 16 August 2024
+- PayPal, privacy policy, 22 January 2026
+- GitHub, privacy policy, 28 April 2026
+- Discord, privacy policy, 24 November 2026
+
+Read these as "the document says", not "the company does", and see the limits below before quoting a number.
 
 ## How it answers
 
@@ -33,6 +56,10 @@ pnpm answer "Reddit/Terms of Service"
 4. **Decide.** Code, not the model, turns the answers into a stance. Only training by the service itself on its users' data counts. The quote is kept only if it is an exact substring of the passage; otherwise the whole passage is shown. A document is "uses" if any passage says so, "denies" if passages only deny it, and "silent" otherwise.
 
 Nothing the model writes reaches the reader except a label and text that was checked, character by character, against the document.
+
+### Since when
+
+For a document that says something, the question is which recorded version said it first. Reading every version would mean thousands of model calls, so the versions are searched by halves instead: at most eleven are looked at for a document with a thousand. A version counts as already saying it if it contains one of today's clauses word for word, and only otherwise is it read by the model. The search assumes the document changed its position once; one that went back and forth gets only one of its changes found.
 
 ## How well it works
 
@@ -77,7 +104,18 @@ All of this was on the tuning set.
 - **A 9B model with the four questions** (qwen3.5:9b). 28 right of 35 flagged. What it still got wrong was AI being applied to your data, such as estimating your age from a selfie, read as AI being trained on it.
 - **Splitting the first question in three** (about training AI, about using AI, neither) fixed that: 26 right of 28. That is the version measured above.
 
+### Reading the results by hand
+
+After the full run, the clauses behind 54 verdicts were read by hand: the 22 "uses" at the two ends of the timeline (the 16 that started in 2026 and the 6 earliest) and all 32 "denies".
+
+- 18 of the 22 say it plainly. The Financial Times clause is about using AI, not training it, and three others only say something like "improve our products, algorithms and services".
+- 31 of the 32 denials are plain. The Wix clause is about automated decisions.
+
+That is lower than the held-out set suggests, and the reason is in the sample: the held-out documents that say something mostly say it clearly.
+
 ### Limits
+
+- "Uses" covers everything from on by default to only with your consent. Zoom is listed because its terms allow it for two products when a customer agrees.
 
 - The judging was done by a language model, not by people, in batches that were not equally strict. Two held-out passages about what third-party providers do were removed before running the system, to match how the tuning set was judged.
 - Each set has fewer than 20 documents that say anything. "16 of 16" is a small sample, not a promise.
