@@ -4,6 +4,8 @@ Which services let themselves train AI on your data, with the exact clause and w
 
 **[junlovin.github.io/trained-on-you](https://junlovin.github.io/trained-on-you/)**
 
+[![The page opens on a paragraph of LinkedIn's privacy policy with one sentence marked, above the title and the four counts](docs/screenshot.png)](https://junlovin.github.io/trained-on-you/)
+
 It reads the terms and privacy policies of 446 services and says, for each, whether it lets the service train AI on your data, doesn't, or is silent, with the clause it relied on and the two recorded versions between which the document started saying so.
 
 ```
@@ -13,6 +15,10 @@ denies
 [denies] Who has access to the data and is it shared with third parties?
 Your requests are **not used to train or improve AI models**.
 ```
+
+Every service opens to the clause as the document has it, the two dates, and links to the archived version and to what changed in it. A link such as [`#linkedin`](https://junlovin.github.io/trained-on-you/#linkedin) opens one service.
+
+![LinkedIn opened: the clause from its privacy policy, first seen in the version recorded on 19 September 2024 and absent from the one of 1 August 2024](docs/service.png)
 
 ## Run it
 
@@ -27,7 +33,7 @@ pnpm verdicts
 pnpm site
 ```
 
-`collect` downloads the document histories (about 140 MB). `corpus` writes `data/corpus.json`: every document with the date of each recorded version. `answer` reads the current version of one document. `verdicts` reads all of them and writes `data/verdicts.json`; the first run takes about an hour and a half on a laptop, and later runs only read what changed. `site` writes the page in `docs/`, which is what GitHub Pages serves, and `docs/data.json`, the same answers as one file. Without `data/verdicts.json` it builds the page again from the `data.json` already in the repository, so the page can be changed without running the model.
+`collect` downloads the document histories (about 140 MB). `corpus` writes `data/corpus.json`: every document with the date of each recorded version. `answer` reads the current version of one document. `verdicts` reads all of them and writes `data/verdicts.json`; the first run takes about an hour and a half on a laptop, and later runs only read what changed. `site` writes the page in `docs/`, which is what GitHub Pages serves, and `docs/data.json`, the same answers as one file. Without `data/verdicts.json` it builds the page again from the `data.json` already in the repository, so the page can be changed without running the model. `docs/og.png`, the image shown when the link is shared, is a 1200 × 630 screenshot of `docs/card.html`.
 
 ## What it finds
 

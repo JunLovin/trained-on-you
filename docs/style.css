@@ -316,3 +316,38 @@ footer {
   margin: 0 0 0.8rem;
   font-size: 1rem;
 }
+
+.card {
+  width: 1200px;
+  height: 630px;
+  padding: 42px 72px;
+  overflow: hidden;
+}
+
+.card h1 {
+  margin: 0;
+  font-size: 76px;
+}
+
+.card .lede {
+  max-width: none;
+  margin-top: 20px;
+  color: var(--fine);
+  font-size: 28px;
+}
+
+.card .fine {
+  padding-top: 34px;
+}
+
+.card .fine p {
+  font-size: 21px;
+}
+
+.card .fine mark {
+  animation: none;
+}
+
+.card .fine figcaption {
+  font-size: 19px;
+}

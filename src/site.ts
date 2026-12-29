@@ -42,6 +42,7 @@ const home = 'https://junlovin.github.io/trained-on-you/';
 const code = 'https://github.com/JunLovin/trained-on-you';
 const order: Status[] = ['uses', 'denies', 'unclear', 'silent'];
 const most = 4;
+const title = 'Which services let themselves train AI on your data';
 
 const archive = (collection: string) =>
   `https://github.com/OpenTermsArchive/${collection}-versions`;
@@ -252,7 +253,6 @@ export function page({ recorded, featured, services }: Published): string {
     ({ status, rows }) =>
       `<a class="${status}" href="#${status}">${rows.length} ${heading[status][1]}</a>`,
   );
-  const title = 'Which services let themselves train AI on your data';
   const summary = `The terms and privacy policies of ${services.length} services, read for the one sentence that says it, with the two archived versions between which it appeared.`;
   return `<!doctype html>
 <html lang="en">
@@ -265,7 +265,11 @@ export function page({ recorded, featured, services }: Published): string {
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${summary}">
 <meta property="og:url" content="${home}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="${home}og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The title above a paragraph of fine print with one sentence marked.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="${home}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect y='4' width='16' height='8' fill='%23ffe24d'/%3E%3Crect x='2' y='7' width='12' height='2' fill='%231b2440'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
@@ -311,6 +315,24 @@ ${rows.join('\n')}
 `;
 }
 
+export function card({ featured, services }: Published): string {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>${title}</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="card">
+<h1>${title}</h1>
+<p class="lede">The exact clause, and when it appeared, for ${services.length} services</p>
+${hero(featured)}
+</body>
+</html>
+`;
+}
+
 export function site(): void {
   const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
   if (existsSync('data/verdicts.json')) {
@@ -321,5 +343,7 @@ export function site(): void {
     );
     writeFileSync('docs/data.json', `${JSON.stringify(published, null, 1)}\n`);
   }
-  writeFileSync('docs/index.html', page(read('docs/data.json')));
+  const published: Published = read('docs/data.json');
+  writeFileSync('docs/index.html', page(published));
+  writeFileSync('docs/card.html', card(published));
 }
