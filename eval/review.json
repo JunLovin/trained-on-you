@@ -1,0 +1,110 @@
+{
+  "Financial Times": {
+    "status": "silent",
+    "note": "The reader flagged the clause below, but it is about using AI, not about training it on your data."
+  },
+  "Allstate": {
+    "status": "silent",
+    "note": "The reader flagged the clauses below, but they are about using algorithms and AI, not about training them on your data."
+  },
+  "Daily Mail": {
+    "status": "silent",
+    "note": "The reader flagged the clause below, but it describes what another company, ID5, does."
+  },
+  "Sendinblue": {
+    "status": "silent",
+    "note": "The reader flagged the clause below, but it describes the machine-learning models of a payment provider."
+  },
+  "Wix": {
+    "status": "silent",
+    "note": "The reader took the clause below as a denial, but it is about automated decisions, not about training AI."
+  },
+  "Verizon": {
+    "status": "uses",
+    "note": "The policy says “we may use machine learning techniques to train algorithmic models with information we have about you and other customers”, in the same paragraph as the denial below. The first clause shown here is about something else, and so are its dates."
+  },
+  "Infolinks": {
+    "status": "unclear",
+    "note": "It says your data is used to improve its “products, algorithms, and services”. It does not say training."
+  },
+  "LINE": {
+    "status": "unclear",
+    "note": "It says it creates “statistics and models” about how its services are used. It does not say training."
+  },
+  "Lydia": {
+    "status": "unclear",
+    "note": "It says your data may be used for “model development” in risk and compliance."
+  },
+  "Lyft": {
+    "status": "unclear",
+    "note": "It says it improves its “algorithms, and other modeling”. It does not say what they are trained on."
+  },
+  "Match": {
+    "status": "unclear",
+    "note": "It says it develops features “through machine learning”. It does not say what the models are trained on."
+  },
+  "Tinder": {
+    "status": "unclear",
+    "note": "It says it develops features “through machine learning”. It does not say what the models are trained on."
+  },
+  "Snapchat": {
+    "status": "unclear",
+    "note": "It says its machine-learning models take your conversations with My AI into account to improve its answers."
+  },
+  "Spark": {
+    "status": "unclear",
+    "note": "It says your emails and personalization context may be used to improve AI features, with your consent."
+  },
+  "Incredible": {
+    "status": "unclear",
+    "note": "The section is called “AI Processing and Model Training”, but it only says data is used to improve the platform."
+  },
+  "Equifax": {
+    "status": "unclear",
+    "note": "It only says it does not sell or share your data with AI developers for training."
+  },
+  "Scribe": {
+    "status": "unclear",
+    "note": "The denial covers only data from your organization’s identity provider."
+  },
+  "Speechify": {
+    "status": "unclear",
+    "note": "The denial covers only data from Google Workspace."
+  },
+  "Substack": {
+    "status": "unclear",
+    "note": "The denial covers only third-party AI models."
+  },
+  "Thryv YellowPages": {
+    "status": "unclear",
+    "note": "The denial covers only Google user data."
+  },
+  "thomsonreuters.com": {
+    "status": "unclear",
+    "note": "The denial covers only data held under a US government supplement."
+  },
+  "Amazon Device": {
+    "status": "uses",
+    "note": "The reader missed it. The terms say: “We use a variety of data sources to train these models and provide responses to your requests, including Amazon content, content from the use of our services, content licensed from third parties, and content publicly available on the internet.”"
+  },
+  "Cursor": {
+    "status": "denies",
+    "note": "Both documents say it will not train on your content unless you have explicitly agreed, reported it as feedback, or it was flagged for security review. The reader took the exceptions as permission."
+  },
+  "ArtStation": {
+    "status": "unclear",
+    "note": "It says it will not use your content to train generative AI. It also says “We use Your Content to improve how our Safety and Discovery Tools operate”, and those tools run on machine learning."
+  },
+  "Miro": {
+    "status": "unclear",
+    "note": "The reader found nothing. The privacy policy says your information is used “to provide, improve, and personalize our Services, including AI Features”. It does not say training."
+  },
+  "Wordtune": {
+    "status": "unclear",
+    "note": "The reader found nothing. The privacy policy lists “developing, enhancing, training, improving and marketing new products and Services” among the uses of your information."
+  },
+  "YouTube": {
+    "status": "unclear",
+    "note": "The reader found nothing. The privacy policy, which is Google’s, says “we may collect information that’s publicly available online or from other public sources to help train Google’s AI models”. That is about public information, not about what you give YouTube."
+  }
+}
