@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Service } from './build.ts';
-import { page, plain, publish, type Tracked } from './site.ts';
+import { card, page, plain, publish, type Tracked } from './site.ts';
 
 const before = { verdict: 'silent' as const, date: '2024-01-01T00:00:00Z' };
 
@@ -75,4 +75,13 @@ test('shows what a document says as text, never as markup', () => {
 
 test('reads markdown left in a clause as plain text', () => {
   assert.equal(plain('a<br><br>b \\- c [d](https://e.test)'), 'a b - c d');
+});
+
+test('draws the card for shared links from the same clause and count as the page', () => {
+  const html = card(
+    publish([service('LinkedIn', '2024-09-19T00:00:00Z'), service('Quiet', '')], [], {}),
+  );
+  assert.ok(html.includes('<mark>we train models on your data</mark>'));
+  assert.ok(html.includes('not in the version recorded on 1 January 2024'));
+  assert.ok(html.includes('for 2 services'));
 });

@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!docs/index.html", "!docs/data.json"]
+    "includes": ["**", "!docs/index.html", "!docs/card.html", "!docs/data.json"]
   },
   "formatter": {
     "indentStyle": "space",
