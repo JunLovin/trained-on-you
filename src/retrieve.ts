@@ -1,6 +1,13 @@
 const k1 = 1.2;
 const b = 0.75;
 const fusion = 60;
+const subject =
+  /\b(AI|artificial intelligence|machine[- ]learning|ML|LLMs?|models?|algorithms?|neural|generative)\b/i;
+const action = /\b(train\w*|fine-?tun\w*|develop\w*|improv\w*|enhanc\w*)\b/i;
+
+export function onTopic(text: string): boolean {
+  return subject.test(text) && action.test(text);
+}
 
 export function terms(text: string): string[] {
   return (text.toLowerCase().match(/[a-z0-9]+/g) ?? []).map((word) =>
