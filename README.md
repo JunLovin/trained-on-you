@@ -2,7 +2,9 @@
 
 Which services let themselves train AI on your data, with the exact clause and when it changed.
 
-Work in progress. It reads the terms and privacy policies of 446 services and says, for each, whether it lets the service train AI on your data, doesn't, or is silent, with the clause it relied on and the two recorded versions between which the document started saying so. The site that shows all of it comes next.
+**[junlovin.github.io/trained-on-you](https://junlovin.github.io/trained-on-you/)**
+
+It reads the terms and privacy policies of 446 services and says, for each, whether it lets the service train AI on your data, doesn't, or is silent, with the clause it relied on and the two recorded versions between which the document started saying so.
 
 ```
 $ pnpm answer "Hetzner/Privacy Policy"
@@ -22,21 +24,23 @@ pnpm collect
 pnpm corpus
 pnpm answer "Reddit/Terms of Service"
 pnpm verdicts
+pnpm site
 ```
 
-`collect` downloads the document histories (about 140 MB). `corpus` writes `data/corpus.json`: every document with the date of each recorded version. `answer` reads the current version of one document. `verdicts` reads all of them and writes `data/verdicts.json`; the first run takes about an hour and a half on a laptop, and later runs only read what changed.
+`collect` downloads the document histories (about 140 MB). `corpus` writes `data/corpus.json`: every document with the date of each recorded version. `answer` reads the current version of one document. `verdicts` reads all of them and writes `data/verdicts.json`; the first run takes about an hour and a half on a laptop, and later runs only read what changed. `site` writes the page in `docs/`, which is what GitHub Pages serves, and `docs/data.json`, the same answers as one file. Without `data/verdicts.json` it builds the page again from the `data.json` already in the repository, so the page can be changed without running the model.
 
 ## What it finds
 
 On the documents as recorded on 28 December 2026:
 
-| Services                           | 446 |
-| ---------------------------------- | --- |
-| Say they may train AI on your data | 82  |
-| Say they do not                    | 32  |
-| Say nothing either way             | 332 |
+| Services                  | 446 |
+| ------------------------- | --- |
+| May train AI on your data | 69  |
+| Say they do not           | 25  |
+| Somewhere in between      | 19  |
+| Say nothing about it      | 333 |
 
-For 46 of the 82, the archive holds an earlier version that does not say it, so the change can be placed between two dates. 16 of those were first recorded in 2026, 10 in 2025, 9 in 2024 and 6 in 2023. Of the other 36, 30 already said it in the first version on record, and for 6 the clause first shows up in a version where the archive only changed how it captures the page.
+For 35 of the 69, the archive holds an earlier version that does not say it, so the change can be placed between two dates. 13 of those were first recorded in 2026, 9 in 2025, 7 in 2024 and 3 in 2023. Of the other 34, 27 already said it in the first version on record, and for 5 the clause first shows up in a version where the archive only changed how it captures the page.
 
 Some of them:
 
@@ -49,9 +53,9 @@ Some of them:
 | Discord  | Privacy policy   | 8 April 2026                            | 24 November 2026      |
 | Zoom     | Terms of service | 3 December 2026, which said it does not | 8 December 2026       |
 
-The dates are the days the archive recorded each version, and the change happened somewhere between the two. Across the 71 services with a dated change, the two versions are a median of 78 days apart and more than a year apart for 7. Of the 16 first recorded in 2026, 7 have both dates in 2026.
+The dates are the days the archive recorded each version, and the change happened somewhere between the two. Across the 65 services with a dated change, the two versions are a median of 78 days apart and more than a year apart for 6. Of the 13 first recorded in 2026, 6 have both dates in 2026.
 
-Read all of this as "the document says", not "the company does". The numbers come from the system as it is, mistakes included: [14 of the 82 and 7 of the 32 are doubtful or wrong](#checking-every-verdict).
+Read all of this as "the document says", not "the company does". These are not the reader's numbers either: on its own it gave 82, 32 and 332, and [27 of its answers were corrected](#correcting-the-reader).
 
 ## How it answers
 
@@ -115,21 +119,26 @@ All of this was on the tuning set.
 - **A 9B model with the four questions** (qwen3.5:9b). 28 right of 35 flagged. What it still got wrong was AI being applied to your data, such as estimating your age from a selfie, read as AI being trained on it.
 - **Splitting the first question in three** (about training AI, about using AI, neither) fixed that: 26 right of 28. That is the version measured above.
 
-### Checking every verdict
+### Correcting the reader
 
-After the full run, a second, larger language model read the clauses behind all 114 verdicts that are not "silent". No person did.
+After the full run, a second, larger language model read the clauses behind all 114 answers that are not "silent", and the documents where the judged sets already disagreed with the reader. No person did. What it changed is in `eval/review.json`, and the page shows those 27 services with the corrected answer and a note saying why.
 
-|             | Plain | Doubtful | Wrong |
-| ----------- | ----- | -------- | ----- |
-| 82 "uses"   | 68    | 9        | 5     |
-| 32 "denies" | 25    | 6        | 1     |
+| The reader said | Kept        | In between | Wrong |
+| --------------- | ----------- | ---------- | ----- |
+| 82 "uses"       | 68          | 9          | 5     |
+| 32 "denies"     | 24          | 7          | 1     |
+| 332 "silent"    | not checked | 3          | 1     |
 
-- **Wrong "uses":** Financial Times and Allstate say they use AI, not that they train it. Daily Mail and Sendinblue describe what another company does. Verizon trains employees.
-- **Doubtful "uses":** Infolinks, LINE, Lydia, Lyft, Match, Tinder, Snapchat, Spark and Incredible improve "algorithms", "models" or "AI features" with your data without saying they train anything.
-- **Doubtful "denies":** Equifax, Scribe, Speechify, Substack, Thryv YellowPages and thomsonreuters.com deny it for one kind of data or for other companies' models only.
+- **Wrong "uses":** Financial Times and Allstate say they use AI, not that they train it. Daily Mail and Sendinblue describe what another company does. Cursor says it will not train on your content unless you agree.
+- **In between, from "uses":** Infolinks, LINE, Lydia, Lyft, Match, Tinder, Snapchat, Spark and Incredible improve "algorithms", "models" or "AI features" with your data without saying they train anything.
+- **In between, from "denies":** Equifax, Scribe, Speechify, Substack, Thryv YellowPages and thomsonreuters.com deny it for one kind of data or for other companies' models only. ArtStation denies it for generative AI and says it for its moderation and search tools.
 - **Wrong "denies":** the Wix clause is about automated decisions.
+- **Missed:** Amazon Device says it and the reader came back with nothing. Miro, Wordtune and YouTube say something in between.
+- **Right for the wrong reason:** the clause the reader picked for Verizon is about training employees. The sentence about training models on customer data sits in a passage it read as a denial.
 
-That is 83% and 78% plain, where the held-out set had all 16 of its answers right. The held-out documents that say something mostly say it clearly; the whole archive has more that hedge. "Silent" was not checked here: a service whose clause the reader missed is still counted as silent.
+That is 83% of "uses" and 75% of "denies" kept, where the held-out set had all 16 of its answers right. The held-out documents that say something mostly say it clearly; the whole archive has more that hedge.
+
+"Silent" was checked only where a judged set covers it. Of the 37 judged documents that say something, the reader came back with nothing for 5, so the 333 on the page hold more like those.
 
 ### Limits
 
@@ -145,6 +154,8 @@ That is 83% and 78% plain, where the held-out set had all 16 of its answers righ
 To rebuild a judged set from scratch, `pnpm pool` (or `pnpm pool test`) writes the candidates to `eval/<set>/pool.jsonl`. It needs the `bge-m3` model in Ollama, as does `pnpm evaluate`.
 
 ## Data
+
+The answers on the page are in [`docs/data.json`](docs/data.json): every service with its answer, the clauses, the dates and links to the archived versions.
 
 The documents come from Open Terms Archive contributors, who record each published version of these documents as a git commit. This project reads two of their collections, both under ODC-BY 1.0:
 
