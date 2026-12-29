@@ -106,5 +106,33 @@
   "YouTube": {
     "status": "unclear",
     "note": "The reader found nothing. The privacy policy, which is Google’s, says “we may collect information that’s publicly available online or from other public sources to help train Google’s AI models”. That is about public information, not about what you give YouTube."
+  },
+  "AdSense": {
+    "status": "unclear",
+    "note": "The reader found nothing. The privacy policy, which is Google’s, says “we may collect information that’s publicly available online or from other public sources to help train Google’s AI models”. That is about public information, not about what you give AdSense."
+  },
+  "Blogger": {
+    "status": "unclear",
+    "note": "The reader found nothing. The privacy policy, which is Google’s, says “we may collect information that’s publicly available online or from other public sources to help train Google’s AI models”. That is about public information, not about what you give Blogger."
+  },
+  "Gmail": {
+    "status": "unclear",
+    "note": "The reader found nothing. The privacy policy, which is Google’s, says “we may collect information that’s publicly available online or from other public sources to help train Google’s AI models”. That is about public information, not about what you give Gmail."
+  },
+  "Google Ads": {
+    "status": "unclear",
+    "note": "The reader found nothing. The privacy policy, which is Google’s, says “we may collect information that’s publicly available online or from other public sources to help train Google’s AI models”. That is about public information, not about what you give Google Ads."
+  },
+  "Google Analytics": {
+    "status": "unclear",
+    "note": "The reader found nothing. The privacy policy, which is Google’s, says “we may collect information that’s publicly available online or from other public sources to help train Google’s AI models”. That is about public information, not about what you give Google Analytics."
+  },
+  "Google Voice": {
+    "status": "unclear",
+    "note": "The reader found nothing. The privacy policy, which is Google’s, says “we may collect information that’s publicly available online or from other public sources to help train Google’s AI models”. That is about public information, not about what you give Google Voice."
+  },
+  "Reserve with Google": {
+    "status": "unclear",
+    "note": "The reader found nothing. The privacy policy, which is Google’s, says “we may collect information that’s publicly available online or from other public sources to help train Google’s AI models”. That is about public information, not about what you give Reserve with Google."
   }
 }
