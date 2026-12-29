@@ -14,8 +14,10 @@
     "test": "node --test \"src/**/*.test.ts\"",
     "collect": "node src/cli.ts collect",
     "corpus": "node src/cli.ts corpus",
+    "answer": "node src/cli.ts answer",
     "pool": "node scripts/pool.ts",
-    "evaluate": "node scripts/evaluate.ts"
+    "evaluate": "node scripts/evaluate.ts",
+    "evaluate:answers": "node scripts/evaluate-answers.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",

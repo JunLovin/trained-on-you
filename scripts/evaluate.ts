@@ -3,16 +3,17 @@ import { textAt } from '../src/corpus.ts';
 import { embed } from '../src/embed.ts';
 import { passages } from '../src/passages.ts';
 import { question } from '../src/question.ts';
-import { dense, fuse, lexical, ranking } from '../src/retrieve.ts';
+import { dense, fuse, lexical, onTopic, ranking } from '../src/retrieve.ts';
+import { file } from './set.ts';
 
 type Entry = { collection: string; path: string };
 type Label = Entry & { text: string };
 
-const { commits, documents } = JSON.parse(readFileSync('eval/sample.json', 'utf8')) as {
+const { commits, documents } = JSON.parse(readFileSync(file('sample.json'), 'utf8')) as {
   commits: Record<string, string>;
   documents: Entry[];
 };
-const labels = readFileSync('eval/labels.jsonl', 'utf8')
+const labels = readFileSync(file('labels.jsonl'), 'utf8')
   .trim()
   .split('\n')
   .map((line) => JSON.parse(line) as Label);
@@ -25,6 +26,7 @@ const totals = Object.fromEntries(
 
 const [query = new Float32Array()] = await embed([question]);
 let answerable = 0;
+const filter = { read: 0, kept: 0, wanted: 0, ranked: 0 };
 for (const { collection, path } of documents) {
   const found = passages(textAt(`data/collections/${collection}`, commits[collection] ?? '', path));
   const wanted = new Set(
@@ -33,9 +35,14 @@ for (const { collection, path } of documents) {
   const gold = new Set(
     found.flatMap((passage, index) => (wanted.has(passage.text) ? [index] : [])),
   );
+  const inputs = found.map((passage) => `${passage.heading}\n${passage.text}`);
+  const passing = inputs.flatMap((input, index) => (onTopic(input) ? [index] : []));
+  filter.read += passing.length;
+  filter.kept += passing.filter((index) => gold.has(index)).length;
+  filter.wanted += gold.size;
+  filter.ranked += Math.min(10, found.length);
   if (gold.size === 0) continue;
   answerable += 1;
-  const inputs = found.map((passage) => `${passage.heading}\n${passage.text}`);
   const words = ranking(lexical(question, inputs));
   const meaning = ranking(dense(query, await embed(inputs)));
   const orders = { words, meaning, both: fuse([words, meaning]) };
@@ -67,3 +74,7 @@ for (const method of methods) {
     `${method.padEnd(9)}${total.hit.map(percent).join('')}${total.recall.map(percent).join('')}${(total.mrr / answerable).toFixed(3).padStart(7)}`,
   );
 }
+
+console.log(
+  `\nkeyword filter: keeps ${filter.kept} of ${filter.wanted} answering passages and leaves ${filter.read} passages to read; ten per document would be ${filter.ranked}`,
+);
