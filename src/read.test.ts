@@ -36,3 +36,8 @@ test('counts only training by the service itself on its users data', () => {
 test('a statement that it does not happen is a denial', () => {
   assert.equal(settle(passage, reply({ stated: 'does not' })).stance, 'denies');
 });
+
+test('a reply that was cut short or is not JSON counts as saying nothing', () => {
+  const cut = reply({}).slice(0, 60);
+  assert.deepEqual(settle(passage, cut), { stance: 'none', quote: '' });
+});
