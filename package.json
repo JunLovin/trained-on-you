@@ -13,7 +13,9 @@
     "check": "biome check . && tsc --noEmit",
     "test": "node --test \"src/**/*.test.ts\"",
     "collect": "node src/cli.ts collect",
-    "corpus": "node src/cli.ts corpus"
+    "corpus": "node src/cli.ts corpus",
+    "pool": "node scripts/pool.ts",
+    "evaluate": "node scripts/evaluate.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
