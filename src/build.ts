@@ -13,38 +13,50 @@ export type Row = {
   since: Since | null;
 };
 
-export type Service = { name: string; verdict: Verdict; since: Since | null; documents: Row[] };
+export type Unread = { collection: string; type: string };
 
-export function english(text: string): boolean {
-  return (text.match(/[^\s -~]/g)?.length ?? 0) <= 0.2 * text.length;
+export type Service = {
+  name: string;
+  verdict: Verdict;
+  since: Since | null;
+  documents: Row[];
+  unread: Unread[];
+};
+
+const common = new Set('the of and to you we your our or in that is for with this by'.split(' '));
+
+export function readable(text: string): boolean {
+  const words = text.toLowerCase().match(/\p{L}+/gu) ?? [];
+  return words.length >= 50 && words.filter((word) => common.has(word)).length >= words.length / 20;
 }
 
-export function service(name: string, documents: Row[]): Service {
+export function service(name: string, documents: Row[], unread: Unread[] = []): Service {
   const verdicts = new Set(documents.map((row) => row.verdict));
   const verdict = verdicts.has('uses') ? 'uses' : verdicts.has('denies') ? 'denies' : 'silent';
   const starts = documents
     .flatMap((row) => (row.verdict === verdict && row.since ? [row.since] : []))
     .sort((x, y) => Date.parse(x.date) - Date.parse(y.date));
-  return { name, verdict, since: starts[0] ?? null, documents };
+  return { name, verdict, since: starts[0] ?? null, documents, unread };
 }
 
 export async function build(): Promise<void> {
   const corpus = JSON.parse(readFileSync('data/corpus.json', 'utf8')) as (Document & {
     collection: string;
   })[];
-  const byService = new Map<string, Row[]>();
+  const byService = new Map<string, { rows: Row[]; unread: Unread[] }>();
   let skipped = 0;
   for (const [index, document] of corpus.entries()) {
     const repo = folder(document.collection);
     const text = textAt(repo, 'HEAD', document.path);
-    if (!english(text)) {
+    const held = byService.get(document.service) ?? { rows: [], unread: [] };
+    byService.set(document.service, held);
+    if (!readable(text)) {
       skipped += 1;
+      held.unread.push({ collection: document.collection, type: document.type });
       continue;
     }
     const { verdict, evidence } = await answer(text);
-    const rows = byService.get(document.service) ?? [];
-    byService.set(document.service, rows);
-    rows.push({
+    held.rows.push({
       collection: document.collection,
       type: document.type,
       verdict,
@@ -55,7 +67,9 @@ export async function build(): Promise<void> {
     });
     if (index % 50 === 49) console.error(`${index + 1} of ${corpus.length} documents`);
   }
-  const services = [...byService].map(([name, rows]) => service(name, rows));
+  const services = [...byService]
+    .filter(([, { rows }]) => rows.length > 0)
+    .map(([name, { rows, unread }]) => service(name, rows, unread));
   writeFileSync('data/verdicts.json', JSON.stringify(services));
 
   const count = (verdict: Verdict) => services.filter((s) => s.verdict === verdict).length;
@@ -63,8 +77,8 @@ export async function build(): Promise<void> {
   const started = services.filter(
     (s) => s.verdict === 'uses' && s.since?.before && s.since.date.startsWith(year),
   );
-  console.log(`documents  ${corpus.length - skipped} read, ${skipped} skipped (not in English)`);
-  console.log(`services   ${services.length}`);
+  console.log(`documents  ${corpus.length - skipped} read, ${skipped} not readable`);
+  console.log(`services   ${services.length} of ${byService.size} with a readable document`);
   console.log(`uses       ${count('uses')}`);
   console.log(`denies     ${count('denies')}`);
   console.log(`silent     ${count('silent')}`);

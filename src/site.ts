@@ -27,6 +27,7 @@ type Entry = {
   since: string | null;
   note: string;
   documents: Paper[];
+  unread: { type: string; url: string }[];
 };
 type Featured = {
   name: string;
@@ -65,25 +66,26 @@ function feature(services: Service[], name: string): Featured | null {
 }
 
 export function publish(services: Service[], corpus: Tracked[], review: Review): Published {
-  const entries = services.map(({ name, verdict, since, documents }): Entry => {
+  const copy = (collection: string, name: string, type: string) => {
+    const tracked = corpus.find(
+      (document) =>
+        document.collection === collection && document.service === name && document.type === type,
+    );
+    const path = (tracked?.path ?? '').split('/').map(encodeURIComponent).join('/');
+    return `${archive(collection)}/blob/${tracked?.versions.at(-1)?.sha}/${path}`;
+  };
+  const entries = services.map(({ name, verdict, since, documents, unread }): Entry => {
     const status = review[name]?.status ?? verdict;
     const entry: Entry = {
       name,
       status,
       since: (!review[name] || status === 'unclear') && since?.before ? since.date : null,
       note: review[name]?.note ?? '',
-      documents: documents.map((row): Paper => {
-        const tracked = corpus.find(
-          (document) =>
-            document.collection === row.collection &&
-            document.service === name &&
-            document.type === row.type,
-        );
-        const path = (tracked?.path ?? '').split('/').map(encodeURIComponent).join('/');
-        return {
+      documents: documents.map(
+        (row): Paper => ({
           type: row.type,
           verdict: row.verdict,
-          url: `${archive(row.collection)}/blob/${tracked?.versions.at(-1)?.sha}/${path}`,
+          url: copy(row.collection, name, row.type),
           recorded: row.seen,
           change: row.since && {
             date: row.since.date,
@@ -92,8 +94,9 @@ export function publish(services: Service[], corpus: Tracked[], review: Review):
             before: row.since.before,
           },
           clauses: row.evidence.map(({ stance, quote }) => ({ stance, quote })),
-        };
-      }),
+        }),
+      ),
+      unread: unread.map(({ collection, type }) => ({ type, url: copy(collection, name, type) })),
     };
     const against = (document: Paper) =>
       document.clauses.filter(({ stance }) => stance !== verdict).length;
@@ -209,11 +212,11 @@ const heading: Record<Status, [title: string, tally: string, about: string]> = {
   silent: [
     'Say nothing about it',
     'say nothing about it',
-    'Nothing about training AI was found in the documents the archive tracks for them. That is not a no.',
+    'Nothing about training AI was found in the documents that could be read for them. That is not a no, and open a service to see which of its documents were not read.',
   ],
 };
 
-function entry({ name, status, since, note, documents }: Entry, id: string): string {
+function entry({ name, status, since, note, documents, unread }: Entry, id: string): string {
   const stated = documents.filter((document) => document.clauses.length > 0);
   const quiet = documents
     .filter((document) => document.clauses.length === 0)
@@ -224,8 +227,11 @@ function entry({ name, status, since, note, documents }: Entry, id: string): str
   const read = quiet.length
     ? `<p class="read">${stated.length ? 'Also read, with nothing about it' : 'Read, with nothing found about training AI'}: ${quiet.join(', ')}.</p>`
     : '';
+  const missing = unread.length
+    ? `<p class="read">Not read: ${unread.map(({ type, url }) => `<a href="${url}">${safe(type)}</a>`).join(', ')}. The archived copy has no English prose to read: it is empty, in another language, a list, or a different page such as a login form.</p>`
+    : '';
   const when = since ? ` <span class="when">since ${day(since)}</span>` : '';
-  return `<details class="service" id="${id}" data-name="${safe(name.toLowerCase())}"><summary><b>${safe(name)}</b>${when}</summary><div class="inside"><p class="says">${safe(name)} <mark class="${status}">${phrase[status]}</mark></p>${note ? `<p class="note">${safe(note)}</p>` : ''}${stated.map(paper).join('')}${read}</div></details>`;
+  return `<details class="service" id="${id}" data-name="${safe(name.toLowerCase())}"><summary><b>${safe(name)}</b>${when}</summary><div class="inside"><p class="says">${safe(name)} <mark class="${status}">${phrase[status]}</mark>${status === 'silent' && unread.length ? ' in what could be read' : ''}</p>${note ? `<p class="note">${safe(note)}</p>` : ''}${stated.map(paper).join('')}${read}${missing}</div></details>`;
 }
 
 function hero(featured: Featured | null): string {
@@ -305,8 +311,8 @@ ${rows.join('\n')}
 <footer class="made">
 <h2>How this was made</h2>
 <p>A small language model running on a laptop read every passage that mentions both AI and training, answered four narrow questions about it, and copied the sentence. Code then checked that the sentence is in the document, character for character, and looked through the archived versions for the first one that has it.</p>
-<p>The reader makes mistakes. A larger model went over every answer other than “says nothing” and corrected ${services.filter((service) => service.note).length} of them; each one says so when you open it. No person has checked them one by one.</p>
-<p>The services listed as saying nothing were checked only by sample. On 120 documents labelled beforehand, the reader came back with nothing for 5 of the 37 that do say something. Expect more like those in that list, and more in documents the archive does not track.</p>
+<p>The reader makes mistakes. A larger model went over every answer other than “says nothing”, and some of those, and corrected ${services.filter((service) => service.note).length} of them; each one says so when you open it. No person has checked them one by one.</p>
+<p>The services listed as saying nothing were checked only by sample. On 120 documents labelled beforehand, the reader came back with nothing for 5 of the 37 that do say something. Expect more like those in that list, and more in documents the archive does not track. ${services.flatMap((service) => service.unread).length} documents were not read at all, because the archived copy has no English prose: it is empty, in another language, a list, or a different page such as a login form. Each service names its own.</p>
 <p>The documents and their history come from <a href="https://opentermsarchive.org">Open Terms Archive</a> contributors, under ODC-BY 1.0. The dates are the days the archive recorded each version, not the days the companies published them.</p>
 <p><a href="${code}">The code and the method</a>, and <a href="data.json">all of this as one JSON file</a>.</p>
 </footer>
